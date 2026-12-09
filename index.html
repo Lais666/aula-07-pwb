@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 07 — CRUD · Update | Programação Web Back-end</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/comum.css?v=1">
+<link rel="stylesheet" href="deck/crud.css?v=1">
+<style>
+  /* Fluxo */
+  #fluxo .nos { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:repeat(6,1fr); gap:14px }
+  .no { background:var(--branco); border-radius:18px; box-shadow:var(--sombra); padding:16px 12px; text-align:center; min-height:190px; box-sizing:border-box; transition:.35s var(--mola); opacity:.35 }
+  .no .em { font-size:46px } .no b { display:block; font:800 20px/1.25 var(--txt); margin:8px 0 6px } .no code { font:700 16px var(--mono); color:var(--acento) }
+  .no.vi { opacity:1 } .no.at { opacity:1; transform:translateY(-12px) scale(1.05); outline:4px solid var(--acento) }
+  #fluxo .trilho { left:96px; top:490px; width:1408px; height:10px; background:var(--linha); border-radius:5px }
+  #fluxo .trilho b { position:absolute; left:0; top:0; height:100%; width:0; background:var(--acento); border-radius:5px; transition:width .5s var(--ease) }
+  #fluxo .ex { left:96px; top:540px; width:1408px; min-height:150px; background:var(--tinta); color:#fff; border-radius:22px; padding:24px 32px; box-sizing:border-box; font:500 28px/1.45 var(--txt) }
+  #fluxo .ex b { color:#FFC978 } #fluxo .ex code { font:700 24px var(--mono); color:#9FE3A8 }
+  #fluxo .bt { left:96px; top:730px; display:flex; gap:12px }
+
+  /* id na URL */
+  #idurl .tb { left:96px; top:280px; width:760px; background:var(--branco); border-radius:20px; overflow:hidden; box-shadow:var(--sombra) }
+  #idurl table { width:100%; border-collapse:collapse; font:600 22px var(--txt) }
+  #idurl th { background:var(--tinta); color:#fff; padding:12px 14px; text-align:left; font:800 17px var(--mono) }
+  #idurl td { padding:12px 14px; border-bottom:1px solid var(--linha) }
+  #idurl td a { color:var(--acento); font-weight:800; cursor:pointer; text-decoration:underline }
+  #idurl tr.on td { background:#FFF1DC }
+  #idurl .cad { left:900px; top:280px; width:604px; display:grid; gap:18px }
+  .elo { background:var(--branco); border-radius:18px; box-shadow:var(--sombra); padding:18px 22px; font:700 24px/1.4 var(--mono); transition:.3s var(--mola) }
+  .elo small { display:block; font:700 16px var(--txt); color:var(--tinta2); margin-bottom:4px; text-transform:uppercase }
+  .elo b { color:#fff; background:var(--acento); padding:2px 10px; border-radius:8px }
+  .elo.pisca { animation:elo .6s }
+  @keyframes elo { 40% { transform:scale(1.05); outline:4px solid var(--acento) } }
+
+  /* dois métodos */
+  #doism .codx { left:96px; top:270px; width:900px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:22px 26px; box-sizing:border-box; font:600 20px/1.6 var(--mono); white-space:pre; box-shadow:var(--sombra) }
+  #doism .codx .bl { display:block; border-radius:8px; transition:.3s; padding:0 6px }
+  #doism .codx .bl.on { background:rgba(255,201,120,.25) } #doism .codx .bl.off { opacity:.25 }
+  #doism .tgl { left:1040px; top:270px; display:grid; gap:14px; width:464px }
+  #doism .tgl .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+  #doism .ex { left:1040px; top:450px; width:464px; min-height:260px; background:var(--branco); border-radius:20px; padding:24px; box-sizing:border-box; box-shadow:var(--sombra); font:500 24px/1.45 var(--txt) }
+
+  /* fetchone x fetchall */
+  #fone .cx2 { left:96px; top:290px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  .fb { background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:26px; box-sizing:border-box }
+  .fb h3 { font:400 46px/1 var(--tit); margin:0 0 10px; color:var(--c) } .fb p { font:500 23px/1.4 var(--txt); margin:0 0 14px }
+  .fb pre { margin:0; background:#1E1F22; color:#9FE3A8; border-radius:14px; padding:16px; font:600 19px/1.5 var(--mono); white-space:pre-wrap; min-height:130px }
+  .fb .btn { margin-top:14px }
+
+  /* value */
+  #valor .nav2 { left:96px; top:280px; width:680px; height:470px }
+  #valor .lado { left:820px; top:280px; width:684px; display:grid; gap:16px }
+  #valor .tgl { left:820px; top:620px; display:flex; gap:12px }
+  #valor .tgl .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+
+  /* sem WHERE */
+  #semwhere .tb { left:96px; top:290px; width:900px; background:var(--branco); border-radius:20px; overflow:hidden; box-shadow:var(--sombra) }
+  #semwhere table { width:100%; border-collapse:collapse; font:600 22px var(--txt) }
+  #semwhere th { background:var(--tinta); color:#fff; padding:12px 14px; text-align:left; font:800 17px var(--mono) }
+  #semwhere td { padding:12px 14px; border-bottom:1px solid var(--linha); transition:.3s }
+  #semwhere td.mud { background:#FFE7A8 } #semwhere td.mud.ruim { background:#F8D7DA }
+  #semwhere .sql { left:96px; top:560px; width:900px; background:#1E1F22; color:#FFC978; border-radius:16px; padding:16px 22px; box-sizing:border-box; font:700 22px/1.5 var(--mono); min-height:90px; white-space:pre-wrap }
+  #semwhere .bts { left:1040px; top:290px; width:464px; display:grid; gap:14px }
+  #semwhere .ex { left:1040px; top:640px; width:464px; font:600 26px/1.45 var(--txt) }
+
+  /* Simulador */
+  #sim .nav2 { left:96px; top:255px; width:870px; height:600px }
+  #sim .tras { left:1000px; top:255px; width:504px; height:600px; background:#1E1F22; border-radius:20px; padding:20px 22px; box-sizing:border-box; color:#E8E8E8; font:600 17px/1.5 var(--mono); overflow:hidden; box-shadow:var(--sombra) }
+  #sim .tras h4 { margin:0 0 10px; color:#C9CCC5; font:800 16px var(--mono); text-transform:uppercase }
+  #sim .tras .l { opacity:0; transform:translateX(12px); transition:.35s; white-space:pre-wrap; margin-bottom:6px }
+  #sim .tras .l.on { opacity:1; transform:none }
+  #sim .tras .g { color:#9FE3A8 } #sim .tras .r { color:#FF8A8F } #sim .tras .y { color:#FFC978 } #sim .tras .b { color:#8FD3FF }
+  #sim .site td a { color:#2c3e50; font-weight:bold; cursor:pointer; text-decoration:underline }
+
+  /* Prática */
+  #pratica .passos { left:96px; top:280px; width:840px; display:grid; gap:12px }
+  #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
+  #pratica .foto { left:980px; top:280px; width:524px; height:393px }
+</style>
+</head>
+<body data-titulo="Programação Web Back-end · Aula 07" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg-img" src="img/capa.png" alt="" onerror="this.remove()">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// AULA 07 · CRUD · UPDATE</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>EDITANDO</span><span class="en destaque" style="--d:380">LIVROS</span></h1>
+    <p class="sub en" style="--d:600">Errou o título? Agora dá para <b>corrigir</b> direto no banco.</p>
+    <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
+  </section>
+
+  <section class="slide quizslide" id="revisao" data-nome="Revisão">
+    <span class="qtag en">// LEMBRA DA AULA 06?</span>
+    <div class="qpergunta en" style="--d:100">Depois do INSERT, o que<br><span class="destaque">salva de verdade</span> no banco?</div>
+    <div class="quiz en" style="--d:250" data-certa="2" data-explica="#rvE">
+      <button class="op"><span class="l">A</span>flash()</button>
+      <button class="op"><span class="l">B</span>cursor.close()</button>
+      <button class="op"><span class="l">C</span>con.commit()</button>
+    </div>
+    <div class="explica" id="rvE">Isso! Hoje o <b>commit</b> volta, agora depois do <b>UPDATE</b>: o U do CRUD. ✏️</div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="Roteiro">
+    <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
+    <div class="grade4" style="left:96px;top:320px;width:1408px">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="alvo"></div><h3>O id</h3><p>Qual livro editar.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="repete"></div><h3>GET e POST</h3><p>Uma rota, dois trabalhos.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="caneta"></div><h3>editar.html</h3><p>Formulário já preenchido.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="banco"></div><h3>UPDATE</h3><p>Com WHERE, sempre!</p></div>
+    </div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">⌨️ código completo digitado · 💥 demo do UPDATE sem WHERE · 🧪 simulador do site</div>
+  </section>
+
+  <section class="slide" id="fluxo" data-nome="O caminho">
+    <header class="cab"><span class="cod">// 04 · o caminho da edição</span><h2 class="tit enx">Do clique até o UPDATE</h2></header>
+    <div class="nos">
+      <div class="no"><div class="em">👆</div><b>Clica em "Editar" na linha</b><code>GET /editar/2</code></div>
+      <div class="no"><div class="em">🔎</div><b>Busca esse livro</b><code>SELECT … WHERE ID_LIVRO = ?</code></div>
+      <div class="no"><div class="em">📝</div><b>Mostra o form preenchido</b><code>editar.html</code></div>
+      <div class="no"><div class="em">✏️</div><b>Corrige e salva</b><code>POST /editar/2</code></div>
+      <div class="no"><div class="em">🗄️</div><b>Atualiza no banco</b><code>UPDATE + commit</code></div>
+      <div class="no"><div class="em">✅</div><b>Volta com aviso</b><code>flash + redirect</code></div>
+    </div>
+    <div class="trilho"><b id="fT"></b></div>
+    <div class="ex" id="fE"></div>
+    <div class="bt" data-sem-clique><button class="btn sec" id="fA">◀</button><button class="btn" id="fB">▶ próximo passo</button></div>
+  </section>
+
+  <section class="slide" id="idurl" data-nome="O id na URL">
+    <header class="cab"><span class="cod">// 05 · /editar/&lt;int:id&gt;</span><h2 class="tit enx">Como o Flask sabe qual livro?</h2></header>
+    <div class="tb en" data-sem-clique style="--d:150"><table><thead><tr><th>ID</th><th>Título</th><th>Ações</th></tr></thead><tbody>
+      <tr><td>1</td><td>Jogador Número 1</td><td><a data-i="1">Editar</a></td></tr>
+      <tr><td>2</td><td>Divergente</td><td><a data-i="2">Editar</a></td></tr>
+      <tr><td>3</td><td>Aurora Rising</td><td><a data-i="3">Editar</a></td></tr></tbody></table></div>
+    <div class="cad">
+      <div class="elo" id="e1"><small>1 · o link no livros.html</small>url_for('editar', id=livro[0])</div>
+      <div class="elo" id="e2"><small>2 · a URL que o navegador abre</small>/editar/<b>?</b></div>
+      <div class="elo" id="e3"><small>3 · a rota no app.py</small>@app.route('/editar/&lt;int:id&gt;')</div>
+      <div class="elo" id="e4"><small>4 · vira variável na função</small>def editar(id): → id = <b>?</b></div>
+    </div>
+  </section>
+
+  <section class="slide" id="doism" data-nome="GET e POST">
+    <header class="cab"><span class="cod">// 06 · methods=['GET', 'POST']</span><h2 class="tit enx">Uma rota, dois trabalhos</h2></header>
+    <div class="codx en" id="dC" style="--d:150"></div>
+    <div class="tgl" data-sem-clique><button class="btn" id="dG">👀 GET: abrir a página</button><button class="btn sec" id="dP">💾 POST: clicar em Salvar</button></div>
+    <div class="ex en" id="dE" style="--d:300"></div>
+  </section>
+
+  <section class="slide dg" id="app3" data-nome="app.py · /editar" data-ed="🐍 app.py · parte 3">
+    <header class="cab"><span class="cod">// 07 · app.py</span><h2 class="tit enx">A rota editar completa</h2></header>
+  </section>
+
+  <section class="slide" id="fone" data-nome="fetchone">
+    <header class="cab"><span class="cod">// 08 · fetchone × fetchall</span><h2 class="tit enx">Um livro ou todos?</h2></header>
+    <div class="cx2" data-sem-clique>
+      <div class="fb" style="--c:#2F6FB5"><h3>fetchall()</h3><p>Traz <b>todas</b> as linhas: uma lista. Usamos na lista de livros (aula 5).</p><pre id="oA">…</pre><button class="btn sec" id="oBA">▶ rodar</button></div>
+      <div class="fb" style="--c:#D7141D"><h3>fetchone()</h3><p>Traz <b>uma</b> linha só (ou <b>None</b> se não achar). Perfeito para buscar pelo id!</p><pre id="oO">…</pre><button class="btn sec" id="oBO">▶ rodar com id = 2</button> <button class="btn sec" id="oB9">▶ id = 99</button></div>
+    </div>
+  </section>
+
+  <section class="slide dg" id="editarHtml" data-nome="editar.html" data-ed="📄 templates/editar.html">
+    <header class="cab"><span class="cod">// 09 · templates/editar.html</span><h2 class="tit enx">O formulário de edição</h2></header>
+  </section>
+
+  <section class="slide" id="valor" data-nome="value">
+    <header class="cab"><span class="cod">// 10 · value="{{ livro[1] }}"</span><h2 class="tit enx">Por que o formulário vem preenchido?</h2></header>
+    <div class="nav2 en" style="--d:150"><div class="barraNav"><div class="url">127.0.0.1:5000/editar/2</div></div><div class="pg" id="vPg"></div></div>
+    <div class="lado">
+      <div class="item"><div class="bola" style="background:#FFF1DC">💡</div><div><b>value = valor inicial</b><span>O Jinja escreve o dado do banco dentro do campo: <code>value="{{ livro[1] }}"</code>.</span></div></div>
+      <div class="item"><div class="bola" style="background:#E0F3F4">🙂</div><div><b>Para o usuário</b><span>Ele só troca o que está errado, sem digitar tudo de novo.</span></div></div>
+    </div>
+    <div class="tgl" data-sem-clique><button class="btn on" id="vCom">com value</button><button class="btn sec" id="vSem">sem value</button></div>
+  </section>
+
+  <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
+    <h1 class="mega"><span class="en">UPDATE sem</span> <span class="en destaque" style="--d:200">WHERE</span><br><span class="en" style="--d:400">muda TODOS os livros.</span></h1>
+    <p class="sub en" style="--d:700">O <b>WHERE ID_LIVRO = ?</b> é o que diz <b>qual</b> livro mudar. 🎯</p>
+  </section>
+
+  <section class="slide" id="semwhere" data-nome="Demo WHERE">
+    <header class="cab"><span class="cod">// 12 · demonstração</span><h2 class="tit enx">Teste o perigo (sem medo)</h2></header>
+    <div class="tb en" style="--d:150"><table><thead><tr><th>ID</th><th>TITULO</th><th>AUTOR</th></tr></thead><tbody id="wB"></tbody></table></div>
+    <div class="sql" id="wS"></div>
+    <div class="bts" data-sem-clique><button class="btn" id="wCom">✅ UPDATE … WHERE ID_LIVRO = 2</button><button class="btn" id="wSem" style="background:var(--acento)">💥 UPDATE sem WHERE</button><button class="btn sec" id="wR">↺ desfazer</button></div>
+    <div class="ex" id="wE"></div>
+  </section>
+
+  <section class="slide quizslide" id="quizW" data-nome="Quiz WHERE">
+    <span class="qtag en">// QUIZ 1</span>
+    <div class="qpergunta en" style="--d:100">Qual UPDATE troca o título<br><span class="destaque">só do livro 3</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="1" data-explica="#qwE">
+      <button class="op"><span class="l">A</span><code>UPDATE livros SET TITULO = ?</code></button>
+      <button class="op"><span class="l">B</span><code>UPDATE livros SET TITULO = ? WHERE ID_LIVRO = 3</code></button>
+      <button class="op"><span class="l">C</span><code>SELECT TITULO FROM livros WHERE ID_LIVRO = 3</code></button>
+    </div>
+    <div class="explica" id="qwE">O <b>WHERE</b> mira no livro certo. Sem ele, todos mudam! 🎯</div>
+  </section>
+
+  <section class="slide dg" id="livrosHtml" data-nome="livros.html" data-ed="📄 templates/livros.html">
+    <header class="cab"><span class="cod">// 14 · templates/livros.html</span><h2 class="tit enx">A coluna Ações</h2></header>
+  </section>
+
+  <section class="slide dg" id="cssE" data-nome="styles.css" data-ed="🎨 static/styles.css">
+    <header class="cab"><span class="cod">// 15 · static/styles.css</span><h2 class="tit enx">Estilo do link Editar</h2></header>
+  </section>
+
+  <section class="slide" id="sim" data-nome="Simulador">
+    <header class="cab"><span class="cod">// 16 · simulador</span><h2 class="tit enx">Corrija um livro de verdade</h2></header>
+    <div class="nav2" data-sem-clique><div class="barraNav"><button class="btn sec" id="s99" title="abrir um id que não existe">/editar/99</button><div class="url" id="sU">127.0.0.1:5000/</div></div><div class="pg" id="sPg"></div></div>
+    <div class="tras" id="sT"><h4>⚙️ por trás (Flask + banco)</h4></div>
+  </section>
+
+  <section class="slide quizslide" id="quizF" data-nome="Quiz fetchone">
+    <span class="qtag en">// QUIZ 2</span>
+    <div class="qpergunta en" style="--d:100">Abriram <code>/editar/99</code> e esse livro não existe.<br>O que o <span class="destaque">fetchone()</span> devolve?</div>
+    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#qfE">
+      <button class="op"><span class="l">A</span>None (nada)</button>
+      <button class="op"><span class="l">B</span>O livro 1</button>
+      <button class="op"><span class="l">C</span>Uma lista com todos</button>
+    </div>
+    <div class="explica" id="qfE">Por isso o <b>if not livro:</b> manda o flash <b>"Livro não encontrado!"</b> e volta para a lista. 🛟</div>
+  </section>
+
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// 18 · mão na massa</span><h2 class="tit enx">No seu projeto da biblioteca</h2></header>
+    <div class="passos">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>app.py</b><span>A rota <code>/editar/&lt;int:id&gt;</code> com <code>methods=['GET', 'POST']</code>.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>templates/editar.html</b><span>O form com <code>value="{{ livro[1] }}"</code> em cada campo.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>livros.html</b><span>Coluna <b>Ações</b> com o link <b>Editar</b>.</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Teste</b><span>Corrija um título. Depois abra <code>/editar/99</code> na barra: aparece o aviso?</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>No editar.html, mostre também o ID do livro no título: "Editar Livro #2".</span></div></div>
+    </div>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/editar.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+  </section>
+
+  <section class="slide" id="final" data-nome="Quiz final">
+    <span class="qtag">// QUIZ FINAL · <span id="fN">1</span>/5</span>
+    <div class="barra-prog"><i id="fBar"></i></div>
+    <div class="qpergunta" id="fP"></div>
+    <div class="quiz" id="fQ" data-sem-clique></div>
+    <div class="rodape" data-sem-clique><div class="pts">Pontos: <b id="fPts">0</b></div><button class="btn sec" id="fProx" style="visibility:hidden">Próxima →</button></div>
+    <div class="resultado" id="fRes"><div class="mega destaque" id="fNota">5/5</div><p id="fMsg"></p><button class="btn" id="fDe" data-sem-clique>↺ Jogar de novo</button></div>
+  </section>
+
+  <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">O U do CRUD</span><br><span class="en destaque" style="--d:200" data-digita="está pronto!" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>DELETE</b> — o botão Deletar, com try, except e rollback. 🗑️</p>
+  </section>
+
+</div>
+<script src="deck/crud.js?v=1"></script>
+<script>document.querySelectorAll("[data-ed]").forEach(s => s.insertAdjacentHTML("beforeend", editor(s.dataset.ed)));</script>
+<script src="deck/deck.js?v=2"></script>
+<script src="deck/comum.js?v=1"></script>
+<script>
+  // ===== código que já existia (aulas 05 e 06) =====
+  const P1 = [
+    ["from flask import Flask, render_template, redirect, url_for, flash, request\nimport fdb\n\n", "Novos imports", "Além do <code>render_template</code>: <code>request</code> (lê o formulário), <code>redirect</code> e <code>url_for</code> (mandam para outra página) e <code>flash</code> (mensagens)."],
+    ["app = Flask(__name__)\napp.config['SECRET_KEY'] = 'sua_chave_secreta_aqui'\n\n", "Chave secreta", "O <code>flash</code> precisa dela para guardar o recado com segurança. Use uma chave forte e <b>nunca</b> publique no GitHub."],
+    ["# Configurações da conexão\nhost = 'localhost'\ndatabase = r'C:\\banco\\livro.FDB'\nuser = 'sysdba'\npassword = 'sysdba'\n\ncon = fdb.connect(\n    host=host,\n    database=database,\n    user=user,\n    password=password\n)\n\n", "Conexão (igual à aula 5)", "O mesmo \"cabo\" <code>con</code> ligando o Python ao Firebird."],
+    ["# Rota para exibir a lista de livros\n@app.route('/')\ndef index():\n    cursor = con.cursor()\n    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO FROM livros\")\n    livros = cursor.fetchall()\n    cursor.close()\n    return render_template('livros.html', livros=livros)\n\n", "O Read (aula 5)", "A rota <code>/</code> que lista os livros continua igual."],
+    ["# Rota que mostra o formulário\n@app.route('/novo')\ndef novo():\n    return render_template('novo.html', titulo='Novo Livro')\n\n", "Rota /novo", "Só <b>mostra</b> o formulário vazio. Ela ainda não grava nada."]
+  ];
+  const P2 = [
+    ["# Rota que grava o livro\n@app.route('/criar', methods=['POST'])\ndef criar():\n", "Rota /criar", "<code>methods=['POST']</code>: ela só aceita o envio do formulário."],
+    ["    titulo = request.form['titulo']\n    autor = request.form['autor']\n    ano_publicacao = request.form['ano_publicacao']\n\n", "Ler o formulário", "<code>request.form</code> é um dicionário com o que o usuário digitou. A chave é o <b>name</b> do input."],
+    ["    # Criando o cursor\n    cursor = con.cursor()\n\n    try:\n", "Cursor + try", "Abrimos o cursor e começamos o <code>try</code>: \"tente fazer isso…\"."],
+    ["        # Verificar se o livro já existe\n        cursor.execute(\"SELECT 1 FROM livros WHERE TITULO = ?\", (titulo,))\n        if cursor.fetchone():  # Se existir algum registro\n            flash(\"Erro: Livro já cadastrado.\", \"error\")\n            return redirect(url_for('novo'))\n\n", "Já existe?", "Procura um livro com o mesmo título. O <code>?</code> é trocado pelo valor (seguro!). Se achar: mensagem de <b>erro</b> e volta para o formulário."],
+    ["        # Inserir o novo livro\n        cursor.execute(\"INSERT INTO livros (TITULO, AUTOR, ANO_PUBLICACAO) \"\n                       \"VALUES (?, ?, ?)\", (titulo, autor, ano_publicacao))\n        con.commit()\n", "INSERT + commit", "O SQL foi quebrado em 2 textos só para caber na tela (o Python junta sozinho). Os 3 <code>?</code> recebem os valores na ordem. O <code>con.commit()</code> salva de verdade no banco. 💾"],
+    ["    finally:\n        # Fechar o cursor manualmente, mesmo que haja erro\n        cursor.close()\n\n", "finally", "Dando certo ou errado, o cursor <b>sempre</b> é fechado."],
+    ["    flash(\"Livro cadastrado com sucesso!\", \"success\")\n    return redirect(url_for('index'))\n\n", "Sucesso!", "Guarda a mensagem verde e volta para a lista, que já mostra o livro novo."],
+    ["if __name__ == '__main__':\n    app.run(debug=True)\n", "Ligar", "Pronto: o app.py com Read + Create está <b>completo</b>! 🎉"]
+  ];
+  const CSS5 = "* {\n    box-sizing: border-box;\n}\n\nbody {\n    font-family: Arial, sans-serif;\n    margin: 0;\n    background: #f4f4f4;\n    color: #333;\n}\n\nheader {\n    background: #2c3e50;\n    color: white;\n    padding: 20px;\n    text-align: center;\n}\n\nmain {\n    max-width: 900px;\n    margin: 30px auto;\n    padding: 0 20px;\n}\n\nh2 {\n    color: #2c3e50;\n}\n\ntable {\n    width: 100%;\n    border-collapse: collapse;\n    background: white;\n}\n\nth, td {\n    padding: 12px;\n    border-bottom: 1px solid #ddd;\n    text-align: left;\n}\n\nth {\n    background: #2c3e50;\n    color: white;\n}\n\ntr:hover {\n    background: #f1f1f1;\n}\n\n.flash {\n    padding: 10px;\n    margin-bottom: 10px;\n    border-radius: 5px;\n}\n\n.flash.success {\n    background: #d4edda;\n    color: #155724;\n}\n\n.flash.error {\n    background: #f8d7da;\n    color: #721c24;\n}\n\n";
+  const CSS6P = [
+    ["/* ===== Aula 06: menu e formulário ===== */\nnav a {\n    color: white;\n    margin: 0 10px;\n    text-decoration: none;\n    font-weight: bold;\n}\n\nnav a:hover {\n    text-decoration: underline;\n}\n\n", "O menu", "Links brancos, sem sublinhado, que sublinham quando o mouse passa."],
+    ["form {\n    background: white;\n    padding: 20px;\n    border-radius: 8px;\n    max-width: 500px;\n}\n\nlabel {\n    display: block;\n    margin-top: 10px;\n    font-weight: bold;\n}\n\n", "Caixa do formulário", "Fundo branco e cada <code>label</code> numa linha própria (<code>display: block</code>)."],
+    ["input {\n    width: 100%;\n    padding: 8px;\n    margin-top: 5px;\n    border: 1px solid #ccc;\n    border-radius: 5px;\n}\n\n", "Os campos", "Campos largos, com espaço dentro e cantinho arredondado."],
+    ["button {\n    margin-top: 15px;\n    padding: 10px 20px;\n    background: #2c3e50;\n    color: white;\n    border: none;\n    border-radius: 5px;\n    cursor: pointer;\n}\n\nform a {\n    margin-left: 10px;\n    color: #2c3e50;\n}\n", "Botão e Cancelar", "Botão azul com mãozinha (<code>cursor: pointer</code>). Pronto: styles.css <b>completo</b>! 🎉"]
+  ];
+
+  const BASE_PY = [...P1, ...P2.slice(0, -1)].map(p => p[0]).join("");
+  const BASE_CSS = CSS5 + CSS6P.map(p => p[0]).join("");
+
+  digita("app3", "py", [
+    ["# Rota para editar um livro\n@app.route('/editar/<int:id>', methods=['GET', 'POST'])\ndef editar(id):\n    cursor = con.cursor()  # Abre o cursor\n\n", "A rota", "<code>&lt;int:id&gt;</code> pega o número da URL. <code>methods=['GET', 'POST']</code>: a mesma rota <b>mostra</b> o formulário e <b>salva</b> a edição."],
+    ["    # Buscar o livro específico para edição\n    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO \"\n                   \"FROM livros WHERE ID_LIVRO = ?\", (id,))\n    livro = cursor.fetchone()\n\n", "Buscar o livro", "O <code>WHERE ID_LIVRO = ?</code> filtra só aquele livro. <code>fetchone()</code> traz uma linha só (o SQL foi quebrado em 2 textos para caber)."],
+    ["    if not livro:\n        cursor.close()\n        flash(\"Livro não encontrado!\", \"error\")\n        return redirect(url_for('index'))\n\n", "Não achou?", "Se o <code>fetchone()</code> devolveu <b>None</b>: fecha o cursor, avisa com flash de erro e volta para a lista."],
+    ["    if request.method == 'POST':\n", "Foi o Salvar?", "<code>request.method</code> diz como a página foi chamada. Se for <b>POST</b>, o usuário clicou em <b>Salvar Alterações</b>."],
+    ["        # Coleta os dados do formulário\n        titulo = request.form['titulo']\n        autor = request.form['autor']\n        ano_publicacao = request.form['ano_publicacao']\n\n", "Ler o formulário", "Igual à aula 6: <code>request.form</code> com o <b>name</b> de cada campo."],
+    ["        # Atualiza o livro no banco de dados\n        cursor.execute(\"UPDATE livros SET TITULO = ?, AUTOR = ?, \"\n                       \"ANO_PUBLICACAO = ? WHERE ID_LIVRO = ?\",\n                       (titulo, autor, ano_publicacao, id))\n        con.commit()  # salva\n", "UPDATE + commit", "<code>SET</code> diz os valores novos e o <code>WHERE</code> diz <b>qual</b> livro. São 4 <code>?</code> e 4 valores, na ordem."],
+    ["        cursor.close()  # Fecha o cursor\n        flash(\"Livro atualizado com sucesso!\", \"success\")\n        return redirect(url_for('index'))\n\n", "Sucesso!", "Fecha, avisa em verde e volta para a lista já com o livro corrigido."],
+    ["    cursor.close()  # só GET\n    return render_template('editar.html', livro=livro, titulo='Editar Livro')\n\n", "Foi só GET", "Ninguém clicou em Salvar ainda: mostramos o <code>editar.html</code> e entregamos o <code>livro</code> para preencher os campos."],
+    ["if __name__ == '__main__':\n    app.run(debug=True)\n", "Ligar", "Pronto: app.py com <b>Read + Create + Update</b> completo! 🎉"]
+  ], BASE_PY);
+
+  digita("editarHtml", "html", [
+    ["<!DOCTYPE html>\n<html lang=\"pt-br\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Editar Livro</title>\n    <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='styles.css') }}\">\n</head>\n", "Cabeça", "Igual ao novo.html, só muda o título da aba."],
+    ["<body>\n    <header>\n        <h1>Biblioteca</h1>\n    </header>\n    <main>\n        <h2>Editar Livro</h2>\n\n", "Topo", "Cabeçalho e o título da página."],
+    ["        <form action=\"{{ url_for('editar', id=livro[0]) }}\" method=\"post\">\n", "A tag form", "Envia para a <b>mesma</b> rota editar, com o id do livro: <code>/editar/2</code>. <code>method=\"post\"</code> = é o Salvar."],
+    ["            <label for=\"titulo\">Título:</label>\n            <input type=\"text\" id=\"titulo\" name=\"titulo\"\n                   value=\"{{ livro[1] }}\" required>\n\n", "Título preenchido", "<code>value=\"{{ livro[1] }}\"</code> coloca o título atual dentro do campo. 🪄"],
+    ["            <label for=\"autor\">Autor:</label>\n            <input type=\"text\" id=\"autor\" name=\"autor\"\n                   value=\"{{ livro[2] }}\" required>\n\n", "Autor preenchido", "<code>livro[2]</code> é o autor."],
+    ["            <label for=\"ano_publicacao\">Ano de Publicação:</label>\n            <input type=\"number\" id=\"ano_publicacao\" name=\"ano_publicacao\"\n                   value=\"{{ livro[3] }}\" required>\n\n", "Ano preenchido", "<code>livro[3]</code> é o ano."],
+    ["            <button type=\"submit\">Salvar Alterações</button>\n            <a href=\"{{ url_for('index') }}\">Cancelar</a>\n        </form>\n    </main>\n</body>\n</html>\n", "Salvar e Cancelar", "Pronto: editar.html <b>completo</b>! 🎉"]
+  ]);
+
+  digita("livrosHtml", "html", [
+    ["<!DOCTYPE html>\n<html lang=\"pt-br\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Lista de Livros</title>\n    <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='styles.css') }}\">\n</head>\n<body>\n   <header>\n        <h1>Biblioteca</h1>\n        <nav>\n            <a href=\"{{ url_for('index') }}\">Home</a>\n            <a href=\"{{ url_for('novo') }}\">Adicionar Livro</a>\n        </nav>\n    </header>\n", "Começo (igual)", "Cabeça, título e o menu da aula 6."],
+    ["    <main>\n        <h2>Lista de Livros</h2>\n        {% with messages = get_flashed_messages(with_categories=true) %}\n            {% if messages %}\n                <div class=\"flash-messages\">\n                    {% for category, message in messages %}\n                        <div class=\"flash {{ category }}\">{{ message }}</div>\n                    {% endfor %}\n                </div>\n            {% endif %}\n        {% endwith %}\n", "Mensagens (igual)", "Aqui aparece <b>\"Livro atualizado com sucesso!\"</b>."],
+    ["        <table>\n            <thead>\n                <tr>\n                    <th>ID</th>\n                    <th>Título</th>\n                    <th>Autor</th>\n                    <th>Ano de Publicação</th>\n                    <th>Ações</th>\n                </tr>\n            </thead>\n", "🆕 Coluna Ações", "Um título novo de coluna: <b>Ações</b>."],
+    ["            <tbody>\n                {% for livro in livros %}\n                <tr>\n                    <td>{{ livro[0] }}</td>\n                    <td>{{ livro[1] }}</td>\n                    <td>{{ livro[2] }}</td>\n                    <td>{{ livro[3] }}</td>\n", "As células (igual)", "O <code>{% for %}</code> de sempre."],
+    ["                    <td>\n                        <a href=\"{{ url_for('editar', id=livro[0]) }}\">Editar</a>\n                    </td>\n", "🆕 O link Editar", "Cada linha ganha um link para <code>/editar/</code> + o id <b>daquele</b> livro."],
+    ["                </tr>\n                {% endfor %}\n            </tbody>\n        </table>\n    </main>\n</body>\n</html>\n", "Fechar", "Pronto: livros.html <b>completo</b>! 🎉"]
+  ]);
+
+  digita("cssE", "css", [
+    ["/* ===== Aula 07: link Editar na tabela ===== */\ntd a {\n    color: #2c3e50;\n    font-weight: bold;\n    margin-right: 10px;\n}\n\ntd a:hover {\n    color: #e67e22;\n}\n", "O link Editar", "Link em negrito na tabela, que fica laranja quando o mouse passa. Pronto: styles.css <b>completo</b>! 🎉"]
+  ], BASE_CSS);
+
+  // ===== Fluxo =====
+  (() => {
+    const E = ["Na lista, o usuário clica em <b>Editar</b> na linha do livro 2. O navegador abre <code>GET /editar/2</code>.", "A rota pega o <b>id = 2</b> e faz <code>SELECT … WHERE ID_LIVRO = ?</code> com <code>fetchone()</code>.", "Como é <b>GET</b>, a rota devolve o <code>editar.html</code> com os campos <b>já preenchidos</b>.", "O usuário corrige o título e clica em <b>Salvar Alterações</b>: <code>POST /editar/2</code>.", "Agora é POST: <code>UPDATE livros SET … WHERE ID_LIVRO = ?</code> e <code>con.commit()</code>. 💾", "<code>flash</code> verde e <code>redirect</code> para a lista, já com o título corrigido. ✅"];
+    const nos = document.querySelectorAll("#fluxo .no"); let i = -1;
+    const mostra = () => {
+      nos.forEach((n, k) => { n.classList.toggle("vi", k <= i); n.classList.toggle("at", k === i); });
+      $("fT").style.width = i < 0 ? "0" : ((i + 1) / nos.length * 100) + "%";
+      $("fE").innerHTML = i < 0 ? "Clique em <b>▶ próximo passo</b> para seguir o caminho da edição. 🚶" : `<b>${i + 1}.</b> ${E[i]}`;
+      $("fB").textContent = i >= nos.length - 1 ? "↺ de novo" : "▶ próximo passo";
+      if (i === nos.length - 1) confete(...centro(nos[i]));
+    };
+    $("fB").onclick = e => { e.stopPropagation(); i = i >= nos.length - 1 ? -1 : i + 1; mostra(); };
+    $("fA").onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
+    Deck.on("fluxo", { entra() { i = -1; mostra(); } });
+  })();
+
+  // ===== id na URL =====
+  (() => {
+    const els = ["e1", "e2", "e3", "e4"].map($); let tm = [];
+    const zera = () => { tm.forEach(clearTimeout); tm = []; document.querySelectorAll("#idurl tr").forEach(t => t.classList.remove("on")); $("e2").innerHTML = "<small>2 · a URL que o navegador abre</small>/editar/<b>?</b>"; $("e4").innerHTML = "<small>4 · vira variável na função</small>def editar(id): → id = <b>?</b>"; };
+    document.querySelectorAll("#idurl td a").forEach(a => a.onclick = e => {
+      e.stopPropagation(); zera(); const n = a.dataset.i; a.closest("tr").classList.add("on");
+      $("e2").innerHTML = `<small>2 · a URL que o navegador abre</small>/editar/<b>${n}</b>`; $("e4").innerHTML = `<small>4 · vira variável na função</small>def editar(id): → id = <b>${n}</b>`;
+      els.forEach((el, k) => tm.push(setTimeout(() => { el.classList.remove("pisca"); void el.offsetWidth; el.classList.add("pisca"); }, k * 450)));
+      tm.push(setTimeout(() => confete(...centro(els[3])), 1800));
+    });
+    Deck.on("idurl", { entra: zera });
+  })();
+
+  // ===== Dois métodos =====
+  (() => {
+    const L = [["a", "@app.route('/editar/<int:id>', methods=['GET', 'POST'])\ndef editar(id):\n    # busca o livro (SELECT … WHERE) e confere se existe"], ["p", "    if request.method == 'POST':\n        # lê o formulário\n        # UPDATE + commit\n        # flash + redirect"], ["g", "    return render_template('editar.html', livro=livro)"]];
+    const mostra = post => {
+      $("dC").innerHTML = L.map(([k, t]) => `<span class="bl ${k === "a" ? "on" : (k === "p") === post ? "on" : "off"}">${realca(t, "py")}</span>`).join("");
+      $("dG").className = "btn " + (post ? "sec" : ""); $("dP").className = "btn " + (post ? "" : "sec");
+      $("dE").innerHTML = post ? "💾 <b>POST</b> = o usuário clicou em <b>Salvar Alterações</b>. Entra no <code>if</code>: atualiza o banco e redireciona. O <code>return render_template</code> nem chega a rodar." : "👀 <b>GET</b> = só abriu a página. O <code>if</code> é <b>pulado</b> e a rota mostra o formulário preenchido.";
+    };
+    $("dG").onclick = e => { e.stopPropagation(); mostra(false); };
+    $("dP").onclick = e => { e.stopPropagation(); mostra(true); };
+    Deck.on("doism", { entra() { mostra(false); } });
+  })();
+
+  // ===== fetchone x fetchall =====
+  (() => {
+    const zera = () => { $("oA").textContent = "cursor.fetchall()  →  …"; $("oO").textContent = "cursor.fetchone()  →  …"; };
+    $("oBA").onclick = e => { e.stopPropagation(); $("oA").textContent = "[\n  (1, 'Jogador Número 1', 'Ernest Cline', 2011),\n  (2, 'Divergente', 'Veronica Roth', 2011),\n  (3, 'Aurora Rising', 'Amie Kaufman…', 2019)\n]"; };
+    $("oBO").onclick = e => { e.stopPropagation(); $("oO").textContent = "# WHERE ID_LIVRO = 2\n(2, 'Divergente', 'Veronica Roth', 2011)"; confete(...centro($("oO"))); };
+    $("oB9").onclick = e => { e.stopPropagation(); $("oO").textContent = "# WHERE ID_LIVRO = 99\nNone   ← não achou nada!"; };
+    Deck.on("fone", { entra: zera });
+  })();
+
+  // ===== value =====
+  (() => {
+    const m = com => {
+      const v = x => com ? ` value="${x}"` : "";
+      $("vPg").innerHTML = `<div class="site"><header><h1>Biblioteca</h1></header><main><h2>Editar Livro</h2><form onsubmit="return false"><label>Título:</label><input${v("Divergente")}><label>Autor:</label><input${v("Veronica Roth")}><label>Ano de Publicação:</label><input type="number"${v("2011")}><button type="button">Salvar Alterações</button><a>Cancelar</a></form></main></div>`;
+      $("vPg").querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => e.stopPropagation()));
+      $("vCom").className = "btn " + (com ? "on" : "sec"); $("vSem").className = "btn " + (com ? "sec" : "on");
+      $("vPg").animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300 });
+    };
+    $("vCom").onclick = e => { e.stopPropagation(); m(true); };
+    $("vSem").onclick = e => { e.stopPropagation(); m(false); };
+    Deck.on("valor", { entra() { m(true); } });
+  })();
+
+  // ===== Demo UPDATE sem WHERE =====
+  (() => {
+    const INI = [[1, "Jogador Número 1", "Ernest Cline"], [2, "Divergente", "Veronica Roth"], [3, "Aurora Rising", "Amie Kaufman e Jay Kristoff"]];
+    let d, mud = [];
+    const pinta = ruim => { $("wB").innerHTML = d.map(l => `<tr>${l.map((v, k) => `<td class="${k === 1 && mud.includes(l[0]) ? "mud" + (ruim ? " ruim" : "") : ""}">${esc(String(v))}</td>`).join("")}</tr>`).join(""); };
+    const zera = () => { d = INI.map(l => [...l]); mud = []; pinta(); $("wS").textContent = "-- escolha um UPDATE ao lado 👉"; $("wE").innerHTML = ""; };
+    $("wCom").onclick = e => { e.stopPropagation(); zera(); d[1][1] = "Divergente (edição nova)"; mud = [2]; pinta(false); $("wS").textContent = "UPDATE livros SET TITULO = 'Divergente (edição nova)'\nWHERE ID_LIVRO = 2"; $("wE").innerHTML = "✅ Só o livro <b>2</b> mudou. O WHERE acertou o alvo! 🎯"; confete(...centro($("wB"))); };
+    $("wSem").onclick = e => { e.stopPropagation(); zera(); d.forEach(l => l[1] = "Divergente (edição nova)"); mud = [1, 2, 3]; pinta(true); $("wS").textContent = "UPDATE livros SET TITULO = 'Divergente (edição nova)'"; $("wE").innerHTML = "💥 <b>Todos</b> os livros viraram \"Divergente\"! Num banco de verdade, isso não tem botão de desfazer…"; $("wB").animate([{ transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "none" }], { duration: 350 }); };
+    $("wR").onclick = e => { e.stopPropagation(); zera(); };
+    Deck.on("semwhere", { entra: zera });
+  })();
+
+  // ===== Simulador =====
+  (() => {
+    const INI = [[1, "Jogador Número 1", "Ernest Cline", 2011], [2, "Divergente", "Veronica Roth", 2011], [3, "Aurora Rising", "Amie Kaufman e Jay Kristoff", 2019]];
+    let banco, flashes, mexido, tm = [];
+    const fl = () => { const h = flashes.map(([c, m]) => `<div class="flash ${c}">${esc(m)}</div>`).join(""); flashes = []; return h; };
+    const tras = linhas => {
+      tm.forEach(clearTimeout); tm = [];
+      $("sT").innerHTML = '<h4>⚙️ por trás (Flask + banco)</h4>' + linhas.map(([c, t]) => `<div class="l ${c}">${esc(t)}</div>`).join("");
+      $("sT").querySelectorAll(".l").forEach((l, k) => tm.push(setTimeout(() => l.classList.add("on"), 120 + k * 380)));
+    };
+    const lista = () => {
+      $("sU").textContent = "127.0.0.1:5000/";
+      $("sPg").innerHTML = `<div class="site"><header><h1>Biblioteca</h1><nav><a>Home</a><a>Adicionar Livro</a></nav></header><main><h2>Lista de Livros</h2>${fl()}<table><thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Ano</th><th>Ações</th></tr></thead><tbody>${banco.map(l => `<tr class="${l[0] === mexido ? "nv" : ""}">${l.map(v => `<td>${esc(String(v))}</td>`).join("")}<td><a data-ed="${l[0]}">Editar</a></td></tr>`).join("")}</tbody></table></main></div>`;
+      mexido = null;
+      $("sPg").querySelectorAll("[data-ed]").forEach(a => a.onclick = e => { e.stopPropagation(); abre(+a.dataset.ed); });
+      $("sPg").animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300 });
+    };
+    const abre = id => {
+      const l = banco.find(x => x[0] === id);
+      const base = [["b", `GET /editar/${id}`], ["", `id = ${id}`], ["y", "SELECT … FROM livros WHERE ID_LIVRO = ?"]];
+      if (!l) { flashes.push(["error", "Livro não encontrado!"]); tras([...base, ["r", "fetchone() → None"], ["r", "flash('Livro não encontrado!', 'error')"], ["b", "redirect(url_for('index'))"]]); lista(); return; }
+      tras([...base, ["", `fetchone() → (${l[0]}, '${l[1]}', …)`], ["", "request.method == 'GET' → pula o if"], ["g", "render_template('editar.html', livro=livro)"]]);
+      $("sU").textContent = `127.0.0.1:5000/editar/${id}`;
+      $("sPg").innerHTML = `<div class="site"><header><h1>Biblioteca</h1></header><main><h2>Editar Livro</h2><form onsubmit="return false"><label>Título:</label><input id="eT" value="${esc(l[1])}" maxlength="40"><label>Autor:</label><input id="eA" value="${esc(l[2])}" maxlength="40"><label>Ano de Publicação:</label><input id="eN" type="number" value="${l[3]}"><button type="button" id="eS">Salvar Alterações</button><a id="eC">Cancelar</a></form></main></div>`;
+      $("sPg").querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("eS").click(); }));
+      $("eC").onclick = e => { e.stopPropagation(); tras([["b", "GET /"], ["y", "SELECT … FROM livros"]]); lista(); };
+      $("eS").onclick = e => {
+        e.stopPropagation(); const t = $("eT").value.trim(), a = $("eA").value.trim(), n = $("eN").value.trim();
+        if (!t || !a || !n) { tras([["r", "⛔ required: campo vazio não envia"]]); return; }
+        l[1] = t; l[2] = a; l[3] = +n; mexido = id; flashes.push(["success", "Livro atualizado com sucesso!"]);
+        tras([["b", `POST /editar/${id}`], ["y", "SELECT … WHERE ID_LIVRO = ? → achou"], ["", "request.method == 'POST' → entra no if"], ["", `request.form = {'titulo': '${t}', …}`], ["y", `UPDATE livros SET TITULO = ?, AUTOR = ?, ANO_PUBLICACAO = ? WHERE ID_LIVRO = ${id}`], ["g", "con.commit()  💾"], ["g", "flash('Livro atualizado com sucesso!', 'success')"], ["b", "redirect(url_for('index'))"]]);
+        lista(); confete(...centro($("sPg")));
+      };
+      $("sPg").animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300 });
+    };
+    $("s99").onclick = e => { e.stopPropagation(); abre(99); };
+    Deck.on("sim", { entra() { banco = INI.map(l => [...l]); flashes = []; mexido = null; tras([["b", "GET /"], ["y", "SELECT … FROM livros"], ["g", "200 OK · clique em Editar 👉"]]); lista(); }, sai() { tm.forEach(clearTimeout); } });
+  })();
+
+  quizFinal([
+    ["Na rota /editar/<int:id>, de onde vem o id?", ["Do formulário", "Da URL", "Do banco", "Do CSS"], 1],
+    ["Qual método roda quando o usuário clica em Salvar Alterações?", ["GET", "POST", "DELETE", "Nenhum"], 1],
+    ["Para buscar UM livro pelo id, usamos…", ["fetchall()", "fetchone()", "commit()", "flash()"], 1],
+    ["O que faz o formulário vir preenchido?", ["required", "value=\"{{ livro[1] }}\"", "method=\"post\"", "url_for"], 1],
+    ["Esquecer o WHERE no UPDATE…", ["Não muda nada", "Muda TODOS os livros", "Dá erro de sintaxe", "Apaga a tabela"], 1]
+  ], "Perfeito! Você já sabe o U do CRUD 🏆");
+</script>
+</body>
+</html>
