@@ -79,6 +79,9 @@
   #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
   #pratica .foto { left:980px; top:280px; width:524px; height:393px }
 </style>
+<!-- VIVO:css -->
+<link rel="stylesheet" href="deck/lab.css?v=3">
+<!-- /VIVO:css -->
 </head>
 <body data-titulo="Programação Web Back-end · Aula 07" data-tema="papel">
 <div id="stage">
@@ -176,6 +179,11 @@
     <div class="tgl" data-sem-clique><button class="btn on" id="vCom">com value</button><button class="btn sec" id="vSem">sem value</button></div>
   </section>
 
+<!-- VIVO:lab -->
+  <section class="slide" id="lab" data-nome="Laboratório">
+    <header class="cab"><span class="cod">// laboratório · linha a linha</span><h2 class="tit enx">Veja o Flask editar</h2></header>
+  </section>
+<!-- /VIVO:lab -->
   <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
     <h1 class="mega"><span class="en">UPDATE sem</span> <span class="en destaque" style="--d:200">WHERE</span><br><span class="en" style="--d:400">muda TODOS os livros.</span></h1>
     <p class="sub en" style="--d:700">O <b>WHERE ID_LIVRO = ?</b> é o que diz <b>qual</b> livro mudar. 🎯</p>
@@ -208,6 +216,11 @@
     <header class="cab"><span class="cod">// 15 · static/styles.css</span><h2 class="tit enx">Estilo do link Editar</h2></header>
   </section>
 
+<!-- VIVO:erros -->
+  <section class="slide" id="erros" data-nome="Erro de propósito">
+    <header class="cab"><span class="cod">// erro de propósito</span><h2 class="tit enx">E se eu errar?</h2></header>
+  </section>
+<!-- /VIVO:erros -->
   <section class="slide" id="sim" data-nome="Simulador">
     <header class="cab"><span class="cod">// 16 · simulador</span><h2 class="tit enx">Corrija um livro de verdade</h2></header>
     <div class="nav2" data-sem-clique><div class="barraNav"><button class="btn sec" id="s99" title="abrir um id que não existe">/editar/99</button><div class="url" id="sU">127.0.0.1:5000/</div></div><div class="pg" id="sPg"></div></div>
@@ -225,6 +238,11 @@
     <div class="explica" id="qfE">Por isso o <b>if not livro:</b> manda o flash <b>"Livro não encontrado!"</b> e volta para a lista. 🛟</div>
   </section>
 
+<!-- VIVO:compl -->
+  <section class="slide" id="compl" data-nome="Complete o código">
+    <header class="cab"><span class="cod">// desafio · complete o código</span><h2 class="tit enx">Monte a rota sem olhar!</h2></header>
+  </section>
+<!-- /VIVO:compl -->
   <section class="slide" id="pratica" data-nome="Mão na massa">
     <header class="cab"><span class="cod">// 18 · mão na massa</span><h2 class="tit enx">No seu projeto da biblioteca</h2></header>
     <div class="passos">
@@ -445,5 +463,14 @@
     ["Esquecer o WHERE no UPDATE…", ["Não muda nada", "Muda TODOS os livros", "Dá erro de sintaxe", "Apaga a tabela"], 1]
   ], "Perfeito! Você já sabe o U do CRUD 🏆");
 </script>
+<!-- VIVO:js -->
+<script src="deck/lab.js?v=3"></script>
+<script>
+var LIVROS_INI = [{id_livro:1,titulo:"Jogador Número 1",autor:"Ernest Cline",ano_publicacao:2011},{id_livro:2,titulo:"Divergente",autor:"Veronica Roth",ano_publicacao:2011},{id_livro:3,titulo:"Aurora Rising",autor:"Amie Kaufman e Jay Kristoff",ano_publicacao:2019}];
+depura("lab", "@app.route('/editar/<int:id>', methods=['GET', 'POST'])\ndef editar(id):\n    cursor = con.cursor()  # Abre o cursor\n\n    # Buscar o livro específico para edição\n    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO \"\n                   \"FROM livros WHERE ID_LIVRO = ?\", (id,))\n    livro = cursor.fetchone()\n\n    if not livro:\n        cursor.close()\n        flash(\"Livro não encontrado!\", \"error\")\n        return redirect(url_for('index'))\n\n    if request.method == 'POST':\n        # Coleta os dados do formulário\n        titulo = request.form['titulo']\n        autor = request.form['autor']\n        ano_publicacao = request.form['ano_publicacao']\n\n        # Atualiza o livro no banco de dados\n        cursor.execute(\"UPDATE livros SET TITULO = ?, AUTOR = ?, \"\n                       \"ANO_PUBLICACAO = ? WHERE ID_LIVRO = ?\",\n                       (titulo, autor, ano_publicacao, id))\n        con.commit()  # salva\n        cursor.close()  # Fecha o cursor\n        flash(\"Livro atualizado com sucesso!\", \"success\")\n        return redirect(url_for('index'))\n\n    cursor.close()  # só GET\n    return render_template('editar.html', livro=livro, titulo='Editar Livro')", [{"nome": "👀 abrir o livro 2", "pedido": "GET /editar/2   (clicou em ✏️ Editar)", "passos": [{"l": 1, "t": "O Flask lê o número da URL e guarda em <code>id<\/code>. Esta rota aceita <b>GET<\/b> (abrir) e <b>POST<\/b> (salvar). Agora veio <b>GET<\/b>.", "v": {"id": 2}}, {"l": 3, "t": "Abre o cursor.", "v": {"cursor": "(aberto)"}}, {"l": 6, "t": "Busca <b>só<\/b> o livro 2, graças ao <code>WHERE ID_LIVRO = ?<\/code>.", "sql": "SELECT ... FROM livros WHERE ID_LIVRO = 2"}, {"l": 8, "t": "Achou! <code>livro<\/code> agora é a tupla com os dados atuais.", "v": {"livro": "(2, 'Divergente', 'Veronica Roth', 2011)"}, "db": {"op": "ver", "id": 2}}, {"l": 10, "t": "<code>not livro<\/code> é falso (o livro existe): pula o bloco de erro."}, {"l": 15, "t": "O método é <b>POST<\/b>? Não, é <b>GET<\/b> → pula todo o bloco do UPDATE."}, {"l": 30, "t": "Fecha o cursor (caminho do GET).", "v": {"cursor": "(fechado)"}}, {"l": 31, "t": "Abre o <code>editar.html<\/code> com os campos <b>já preenchidos<\/b> com o <code>livro<\/code>. 📝", "fim": {"st": "200 OK", "html": "📝 formulário com <b>Divergente · Veronica Roth · 2011<\/b> já preenchidos"}}]}, {"nome": "✅ salvar: ano 2012", "pedido": "POST /editar/2   titulo=Divergente · autor=Veronica Roth · ano=2012", "passos": [{"l": 1, "t": "O Flask lê o número da URL e guarda em <code>id<\/code>. Esta rota aceita <b>GET<\/b> (abrir) e <b>POST<\/b> (salvar). Agora veio <b>POST<\/b>.", "v": {"id": 2}}, {"l": 3, "t": "Abre o cursor.", "v": {"cursor": "(aberto)"}}, {"l": 6, "t": "Busca <b>só<\/b> o livro 2, graças ao <code>WHERE ID_LIVRO = ?<\/code>.", "sql": "SELECT ... FROM livros WHERE ID_LIVRO = 2"}, {"l": 8, "t": "Achou o livro 2.", "v": {"livro": "(2, 'Divergente', 'Veronica Roth', 2011)"}, "db": {"op": "ver", "id": 2}}, {"l": 10, "t": "O livro existe: segue em frente."}, {"l": 15, "t": "Agora <b>sim<\/b> é POST (o formulário foi enviado): entra no bloco!"}, {"l": 17, "t": "Pega os dados novos do formulário…", "v": {"titulo": "Divergente"}}, {"l": 18, "t": "…o autor…", "v": {"autor": "Veronica Roth"}}, {"l": 19, "t": "…e o ano corrigido.", "v": {"ano_publicacao": "'2012'"}}, {"l": 22, "t": "O <b>UPDATE<\/b> troca os dados <b>só<\/b> do livro 2 (o <code>WHERE<\/code> garante). Veja a linha mudar! ✏️", "sql": "UPDATE livros SET TITULO='Divergente', AUTOR='Veronica Roth', ANO_PUBLICACAO='2012' WHERE ID_LIVRO=2", "db": {"op": "upd", "id": 2, "l": {"ano_publicacao": 2012}}}, {"l": 25, "t": "<code>commit<\/code>: salva de verdade."}, {"l": 26, "t": "Fecha o cursor.", "v": {"cursor": "(fechado)"}}, {"l": 27, "t": "Mensagem verde guardada.", "v": {"flash": "Livro atualizado com sucesso! (success)"}}, {"l": 28, "t": "Volta para a lista. 🎉", "fim": {"st": "302 → /", "html": "📄 lista com <b>Divergente · 2012<\/b> e o aviso <span class=\"ok\">Livro atualizado com sucesso!<\/span>"}}]}, {"nome": "⛔ livro 99", "pedido": "GET /editar/99   (alguém digitou na URL)", "passos": [{"l": 1, "t": "O Flask lê o número da URL e guarda em <code>id<\/code>. Esta rota aceita <b>GET<\/b> (abrir) e <b>POST<\/b> (salvar). Agora veio <b>GET<\/b>.", "v": {"id": 99}}, {"l": 3, "t": "Abre o cursor.", "v": {"cursor": "(aberto)"}}, {"l": 6, "t": "Busca <b>só<\/b> o livro 99, graças ao <code>WHERE ID_LIVRO = ?<\/code>.", "sql": "SELECT ... FROM livros WHERE ID_LIVRO = 99"}, {"l": 8, "t": "Não achou nada: <code>livro<\/code> é <b>None<\/b>.", "v": {"livro": "None"}}, {"l": 10, "t": "<code>not None<\/code> é verdadeiro → entra no bloco de erro."}, {"l": 11, "t": "Fecha o cursor…", "v": {"cursor": "(fechado)"}}, {"l": 12, "t": "…guarda a mensagem vermelha…", "v": {"flash": "Livro não encontrado! (error)"}}, {"l": 13, "t": "…e volta para a lista. Sem esse <code>if<\/code>, o HTML ia quebrar tentando mostrar um livro que não existe!", "fim": {"st": "302 → /", "html": "📄 lista igual, com o aviso <span class=\"er\">Livro não encontrado!<\/span>"}}]}]);
+erros("erros", [["UPDATE sem WHERE", "cursor.execute(\"UPDATE livros SET TITULO = ?, AUTOR = ?, \"\n               \"ANO_PUBLICACAO = ?\",   ⟵\n               (titulo, autor, ano_publicacao))", "<span class='g'>Livro atualizado com sucesso!<\/span>\n<span class='y'>…e TODOS os livros viraram “Divergente”!<\/span> 😱", "Sem <b>WHERE<\/b>, o UPDATE muda <b>todas<\/b> as linhas. Sempre <code>WHERE ID_LIVRO = ?<\/code>."], ["esquecer o &lt;int:id&gt; na rota", "@app.route('/editar', methods=['GET', 'POST'])   ⟵\ndef editar(id):", "TypeError: editar() missing 1 required positional argument: 'id'", "A função espera um <code>id<\/code>, mas a rota não entrega. O <code>&lt;int:id&gt;<\/code> é quem pega o número da URL."], ["esquecer o 'POST' no methods", "@app.route('/editar/<int:id>', methods=['GET'])   ⟵", "<span class='g'>GET abre o formulário…<\/span>\n405 Method Not Allowed  ← ao clicar em Salvar", "A mesma rota faz duas coisas: <b>GET<\/b> mostra, <b>POST<\/b> salva. Precisa dos dois."], ["trocar a ordem dos ?", "cursor.execute(\"UPDATE livros SET TITULO = ?, AUTOR = ?, \"\n               \"ANO_PUBLICACAO = ? WHERE ID_LIVRO = ?\",\n               (titulo, autor, id, ano_publicacao))   ⟵", "<span class='y'>O ano virou 2 e o livro procurado foi o 2012…<\/span> 🤯", "Cada <code>?<\/code> é preenchido <b>na ordem<\/b> da tupla. A ordem tem que bater com o SQL."]]);
+completa("compl", "@app.route('/editar/⟦0⟧', methods=['GET', ⟦1⟧])\ndef editar(id):\n    ...\n    livro = cursor.fetchone()\n\n    if ⟦2⟧ livro:\n        ...\n    if request.method == ⟦3⟧:\n        ...\n        cursor.execute(\"UPDATE livros SET TITULO = ?, AUTOR = ?, \"\n                       \"ANO_PUBLICACAO = ? WHERE ID_LIVRO = ?\",\n                       (titulo, autor, ano_publicacao, ⟦4⟧))\n        con.commit()  # salva\n", [[["<id>", "id", "<int:id>"], 2], [["'SALVAR'", "'POST'", "'PUT'"], 1], [["not", "is", "if"], 0], [["'GET'", "POST", "'POST'"], 2], [["titulo", "id", "livro"], 1]]);
+</script>
+<!-- /VIVO:js -->
 </body>
 </html>
